@@ -1,0 +1,6 @@
+{
+  "name": "drivox-interview-frontend",
+  "private": true,
+  "scripts": { "build": "vite build" },
+  "devDependencies": { "vite": "^7.3.0" }
+}
