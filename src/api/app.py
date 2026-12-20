@@ -5,6 +5,13 @@ session lifecycle management, SQL telemetry queries, and drift monitoring.
 """
 
 from fastapi import FastAPI, UploadFile, File, Form, HTTPException, status
+from fastapi.responses import StreamingResponse
+from starlette.background import BackgroundTask
+from pathlib import Path
+import base64
+import json
+import tempfile
+
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from typing import Dict, Any, Optional, List
@@ -86,6 +93,59 @@ def health_check():
         "uptime_seconds": round(time.time() - SERVER_START_TIME, 1),
         "api_version": "2.0.0"
     }
+
+
+@app.post("/api/v1/predict/video", tags=["Inference"])
+def predict_video(file: UploadFile = File(...), max_frames: int = Form(45, ge=1, le=150)):
+    """Stream consecutive decoded frames and predictions with independent tracking per clip."""
+    suffix = Path(file.filename or "").suffix.lower()
+    if suffix not in {".mp4", ".mov", ".webm", ".avi", ".m4v"}:
+        raise HTTPException(400, "Choose an MP4, MOV, WebM, AVI, or M4V clip.")
+    with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as temporary:
+        path = Path(temporary.name)
+        try:
+            while chunk := file.file.read(1024 * 1024):
+                if temporary.tell() + len(chunk) > 64 * 1024 * 1024:
+                    raise HTTPException(413, "Choose a clip smaller than 64 MiB.")
+                temporary.write(chunk)
+        except BaseException:
+            path.unlink(missing_ok=True)
+            raise
+
+    def frames():
+        capture = cv2.VideoCapture(str(path))
+        tracker = FatigueDetector()
+        preprocess = ImagePreprocessingPipeline()
+        try:
+            count = 0
+            while count < max_frames:
+                ok, image = capture.read()
+                if not ok:
+                    break
+                frame = preprocess.preprocess_stream_frame(image)
+                result, _ = tracker.process_frame(frame)
+                ok, jpeg = cv2.imencode(".jpg", frame, [cv2.IMWRITE_JPEG_QUALITY, 75])
+                if not ok:
+                    raise ValueError("Could not render a decoded frame.")
+                count += 1
+                yield json.dumps({
+                    "index": count, "face_detected": result.face_detected,
+                    "status": result.status, "ear": result.ear, "mar": result.mar,
+                    "fatigue_score": result.fatigue_score, "latency_ms": result.latency_ms,
+                    "jpeg": base64.b64encode(jpeg).decode("ascii")
+                }) + "\n"
+            if count:
+                yield json.dumps({"complete": count}) + "\n"
+            else:
+                yield json.dumps({"error": "No frames decoded. Try an H.264 MP4 clip."}) + "\n"
+        finally:
+            capture.release()
+            if tracker._face_mesh:
+                tracker._face_mesh.close()
+            path.unlink(missing_ok=True)
+
+    return StreamingResponse(frames(), media_type="application/x-ndjson",
+                             background=BackgroundTask(path.unlink, missing_ok=True))
 
 
 @app.post("/api/v1/predict/frame", response_model=FrameInferenceResponse, tags=["Inference"])
