@@ -14,8 +14,14 @@ fi
 export DRIVOX_DB_PATH="$PWD/.venv/interview-telemetry.db"
 .venv/bin/python -m uvicorn src.api.app:app --host 127.0.0.1 --port 8000 &
 api_pid=$!
-trap 'kill "$api_pid" 2>/dev/null || true; wait "$api_pid" 2>/dev/null || true' EXIT
-trap 'exit 130' INT TERM
+tunnel_pid=""
+cleanup() {
+  if [[ -n "$tunnel_pid" ]]; then kill "$tunnel_pid" 2>/dev/null || true; fi
+  kill "$api_pid" 2>/dev/null || true
+  wait "$tunnel_pid" 2>/dev/null || true
+  wait "$api_pid" 2>/dev/null || true
+}
+trap cleanup EXIT INT TERM
 
 for ((attempt=0; attempt<90; attempt++)); do
   if ! kill -0 "$api_pid" 2>/dev/null; then
@@ -25,8 +31,15 @@ for ((attempt=0; attempt<90; attempt++)); do
   if curl --silent --fail --max-time 2 http://127.0.0.1:8000/health >/dev/null; then
     echo "API ready. Copy the HTTPS trycloudflare.com address below into VITE_API_BASE_URL."
     echo "Keep this terminal open. Press Ctrl+C to end the interview session."
-    cloudflared tunnel --url http://127.0.0.1:8000
-    exit 0
+    cloudflared tunnel --url http://127.0.0.1:8000 2>&1 | while IFS= read -r line; do
+      echo "$line"
+      if [[ "$line" =~ https://[^[:space:]]+\.trycloudflare\.com ]]; then
+        printf '\nVITE_API_BASE_URL=%s\n' "${BASH_REMATCH[0]}"
+      fi
+    done &
+    tunnel_pid=$!
+    wait "$tunnel_pid"
+    exit $?
   fi
   sleep 1
 done
