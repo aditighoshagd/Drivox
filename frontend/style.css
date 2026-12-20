@@ -55,5 +55,7 @@ dd{margin:2px 0 0;font:500 21px var(--mono);color:var(--turquoise)}
 .brand{color:var(--accent)}
 header{border-bottom-color:#675a45}
 #limit-label:not([hidden]){display:flex;align-items:center;justify-content:space-between;margin-top:12px;color:var(--muted);font-size:13px}
-#limit{width:5em;border:1px solid var(--line);background:var(--bg);padding:5px 8px;border-radius:4px;color:inherit}
+#interval{width:auto;border:1px solid var(--line);background:var(--bg);padding:5px 8px;border-radius:4px;color:inherit}
 .drop img{max-height:200px}
+
+#clip{width:100%;max-height:240px;background:#0c162c;margin-top:12px;border-radius:7px}

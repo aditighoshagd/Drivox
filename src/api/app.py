@@ -7,6 +7,8 @@ session lifecycle management, SQL telemetry queries, and drift monitoring.
 from fastapi import FastAPI, UploadFile, File, Form, HTTPException, status
 from fastapi.responses import StreamingResponse
 from starlette.background import BackgroundTask
+from functools import lru_cache
+from uuid import UUID
 from pathlib import Path
 import base64
 import json
@@ -148,10 +150,17 @@ def predict_video(file: UploadFile = File(...), max_frames: int = Form(45, ge=1,
                              background=BackgroundTask(path.unlink, missing_ok=True))
 
 
+@lru_cache(maxsize=4)
+def clip_tracking(clip_id: UUID):
+    """Keep temporal detector state separate for each sampled playback."""
+    return FatigueDetector(), AlertManager()
+
+
 @app.post("/api/v1/predict/frame", response_model=FrameInferenceResponse, tags=["Inference"])
 async def predict_frame(
     file: UploadFile = File(...),
-    session_id: Optional[str] = Form(None)
+    session_id: Optional[str] = Form(None),
+    clip_id: Optional[UUID] = Form(None)
 ):
     """
     Performs real-time fatigue inference on an uploaded image frame.
@@ -168,10 +177,11 @@ async def predict_frame(
     processed_frame = pipeline.preprocess_stream_frame(frame)
 
     # 2. Fatigue Detection Engine
-    result, landmarks = detector.process_frame(processed_frame)
+    tracker, alerts = clip_tracking(clip_id) if clip_id else (detector, alert_mgr)
+    result, landmarks = tracker.process_frame(processed_frame)
 
     # 3. Alert Manager Evaluation
-    alert_level = alert_mgr.evaluate(result.status, result.fatigue_score)
+    alert_level = alerts.evaluate(result.status, result.fatigue_score)
 
     # 4. Telemetry and Drift Monitoring
     gray = cv2.cvtColor(processed_frame, cv2.COLOR_BGR2GRAY)
