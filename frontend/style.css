@@ -14,7 +14,7 @@ header{border-bottom:1px solid var(--line)}
 .bar,main{width:min(1190px,92%);margin:auto}
 .bar{height:66px;display:flex;align-items:center;justify-content:space-between}
 .brand{display:inline-flex;align-items:center;gap:10px;font-size:22px;letter-spacing:-1.4px;font-weight:900;font-style:italic;text-decoration:none;color:inherit}
-.logo{width:29px;height:21px;background:repeating-linear-gradient(110deg,var(--accent) 0 6px,transparent 6px 9px);clip-path:polygon(24% 0,100% 0,76% 100%,0 100%)}
+.logo{display:block;width:40px;height:40px}
 .engine,.kicker,small,dt{font-family:var(--mono)}
 .engine{font-size:11px;display:flex;align-items:center;gap:8px;color:var(--muted)}
 .engine:before{content:'';width:7px;height:7px;background:#91a6a3;border-radius:100%}
