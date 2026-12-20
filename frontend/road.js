@@ -9,12 +9,12 @@ function draw() {
   ctx.scale(scale, scale);
   const vanishing = w * .77, horizon = h * .52;
   const sky = ctx.createLinearGradient(0, 0, 0, horizon);
-  sky.addColorStop(0, "#192629"); sky.addColorStop(1, "#61694c");
+  sky.addColorStop(0, "#104345"); sky.addColorStop(1, "#61a59b");
   ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
   ctx.save();
   ctx.beginPath(); ctx.arc(vanishing + w*.045, horizon - h*.12, h*.22, 0, Math.PI*2); ctx.clip();
-  ctx.fillStyle = "#e2e99c"; ctx.fillRect(0,0,w,h);
-  ctx.fillStyle = "#737d60";
+  ctx.fillStyle = "#f2ce86"; ctx.fillRect(0,0,w,h);
+  ctx.fillStyle = "#a58b59";
   for(let y=horizon-h*.15; y<horizon+h*.12; y+=5) ctx.fillRect(0,y,w,1.4);
   ctx.restore();
   for(let layer=0;layer<3;layer++) {
@@ -24,7 +24,7 @@ function draw() {
       const ridge=Math.abs(Math.sin(t*12+layer*2.3)+.36*Math.sin(t*32+layer)+.15*Math.sin(t*71));
       ctx.lineTo(x,horizon+h*(layer*.064-.13*ridge));
     }
-    ctx.lineTo(w,h);ctx.closePath();ctx.fillStyle=["#556252","#394b43","#253831"][layer];ctx.fill();
+    ctx.lineTo(w,h);ctx.closePath();ctx.fillStyle=["#427d76","#235b59","#123f40"][layer];ctx.fill();
   }
   const center = t => vanishing + w*(.11*Math.sin(t*4.8)*t-.23*t*t);
   const width = t => 1+w*.27*t*t;
@@ -37,16 +37,16 @@ function draw() {
   }
   const times=Array.from({length:101},(_,i)=>i/100);
   for(let k=1;k<20;k++) {
-    for(const side of [-1,1]) stroke(times.map(t=>[center(t)+side*(width(t)*(1+k*.29)+k*2),y(t)]),"#53624b",.65);
+    for(const side of [-1,1]) stroke(times.map(t=>[center(t)+side*(width(t)*(1+k*.29)+k*2),y(t)]),"#397774",.65);
   }
   const left=times.map(t=>[center(t)-width(t),y(t)]);
   const right=times.map(t=>[center(t)+width(t),y(t)]);
   ctx.beginPath(); [...left,...right.slice().reverse()].forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
-  ctx.closePath();ctx.fillStyle="#202729";ctx.fill();
-  stroke(left,"#a4ad86",1.4);stroke(right,"#a4ad86",1.4);
+  ctx.closePath();ctx.fillStyle="#153031";ctx.fill();
+  stroke(left,"#b6a179",1.4);stroke(right,"#b6a179",1.4);
   for(let t=.06;t<1;t=t*1.27+.025) {
     const end=Math.min(1,t+.055*t+.016);
-    stroke([[center(t),y(t)],[center(end),y(end)]],"#dae68d",.6+3*t*t);
+    stroke([[center(t),y(t)],[center(end),y(end)]],"#ecc579",.6+3*t*t);
   }
 }
 new ResizeObserver(draw).observe(canvas);
