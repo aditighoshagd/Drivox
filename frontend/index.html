@@ -2,36 +2,37 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#121618">
   <title>Drivox | Driver fatigue analysis</title>
-  <style>
-    * { box-sizing: border-box; }
-    body { margin: 0; background: #f3f6f4; color: #173c35; font: 1rem/1.6 system-ui, sans-serif; }
-    header { padding: 1rem 6vw; background: #173c35; color: white; font-size: 1.4rem; font-weight: 700; }
-    main { max-width: 42rem; margin: 8vh auto; padding: 0 1.25rem; }
-    h1 { font-size: clamp(2rem, 6vw, 3.4rem); letter-spacing: -.045em; line-height: 1.1; }
-    form, #results { padding: 1.5rem; background: white; border: 1px solid #cad8d1; border-radius: .75rem; }
-    label, input, button { display: block; }
-    input { margin: .5rem 0 1.5rem; max-width: 100%; }
-    button { padding: .7rem 1.1rem; background: #175f4b; color: white; border: 0; border-radius: .4rem; font: inherit; cursor: pointer; }
-    button:disabled { opacity: .6; }
-    dl { display: grid; grid-template-columns: 1fr auto; gap: .35rem; }
-    dd { font-variant-numeric: tabular-nums; font-weight: 650; }
-  </style>
+  <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <header>Drivox</header>
-  <main>
-    <h1>Driver fatigue analysis</h1>
-    <p>Choose a driver image to analyze one frame with the Drivox model running on the presenter’s Mac.</p>
-    <form>
-      <label for="frame">Driver image</label>
-      <input id="frame" name="file" type="file" accept="image/jpeg,image/png" required>
-      <button>Analyze frame</button>
-    </form>
-    <p id="message" role="status"></p>
-    <section id="results" hidden><h2>Frame analysis</h2><dl></dl></section>
-  </main>
-  <script type="module" src="/main.js"></script>
-</body>
-</html>
+<header><div class="bar"><a href="./" class="brand" aria-label="Drivox home"><i class="logo" aria-hidden="true"></i>DRIVOX</a><span class="engine" id="engine">Checking engine</span></div></header>
+<main>
+  <section class="hero">
+    <canvas id="road" aria-hidden="true"></canvas>
+    <div class="intro"><p class="kicker"><i></i> DRIVER INTELLIGENCE</p>
+      <h1>Fatigue<br><em>analysis.</em></h1>
+      <p class="sub">Analyze a single driver frame for signs of fatigue.</p>
+    </div>
+  </section>
+  <div class="workspace">
+    <section class="panel"><h2><i class="icon focus" aria-hidden="true"></i>Frame input</h2>
+      <form><label class="drop" id="drop">
+        <input type="file" id="frame" accept="image/png,image/jpeg" aria-label="Choose a driver image">
+        <img id="preview" alt="Selected driver frame" hidden>
+        <span class="upload" aria-hidden="true">↑</span>
+        <strong id="file-label">Drop a driver image here</strong>
+        <small id="file-hint">or browse files · JPG, PNG</small>
+      </label>
+      <button type="submit" disabled>Analyze frame <span aria-hidden="true">↗</span></button></form>
+    </section>
+    <section class="panel output"><h2><i class="icon bars" aria-hidden="true"></i>Frame readout</h2>
+      <p id="message" role="status">Select a frame to see its measurements.</p>
+      <dl><div><dt>Fatigue score</dt><dd id="score">—</dd></div><div><dt>Eye aspect ratio</dt><dd id="ear">—</dd></div><div><dt>Mouth aspect ratio</dt><dd id="mar">—</dd></div><div><dt>Inference time</dt><dd id="latency">—</dd></div></dl>
+    </section>
+  </div>
+</main>
+<script type="module" src="/road.js"></script><script type="module" src="/main.js"></script>
+</body></html>
