@@ -9,14 +9,27 @@ function draw() {
   ctx.scale(scale, scale);
   const vanishing = w * .77, horizon = h * .52;
   const sky = ctx.createLinearGradient(0, 0, 0, horizon);
-  sky.addColorStop(0, "#104345"); sky.addColorStop(1, "#61a59b");
+  sky.addColorStop(0, "#111c36"); sky.addColorStop(1, "#65566b");
   ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
-  ctx.save();
-  ctx.beginPath(); ctx.arc(vanishing + w*.045, horizon - h*.12, h*.22, 0, Math.PI*2); ctx.clip();
-  ctx.fillStyle = "#f2ce86"; ctx.fillRect(0,0,w,h);
-  ctx.fillStyle = "#a58b59";
-  for(let y=horizon-h*.15; y<horizon+h*.12; y+=5) ctx.fillRect(0,y,w,1.4);
-  ctx.restore();
+  // Repeatable pinpricks of starlight stay still during resize.
+  let seed = 73;
+  function random() {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647;
+  }
+  for (let i = 0; i < w * horizon / 800; i++) {
+    const x = random() * w, y = random() * horizon;
+    ctx.fillStyle = 'rgba(255,238,209,' + (.35 + random() * .5) + ')';
+    ctx.beginPath();
+    ctx.arc(x, y, .35 + random() * .55, 0, 2 * Math.PI);
+    ctx.fill();
+  }
+  const moonX = w * .82, moonY = h * .28, radius = h * .095;
+  const halo = ctx.createRadialGradient(moonX, moonY, radius, moonX, moonY, radius * 3);
+  halo.addColorStop(0, "#f8d49830"); halo.addColorStop(1, "#f8d49800");
+  ctx.fillStyle = halo; ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = "#f1d6a6";
+  ctx.beginPath(); ctx.arc(moonX, moonY, radius, 0, 2 * Math.PI); ctx.fill();
   for(let layer=0;layer<3;layer++) {
     ctx.beginPath(); ctx.moveTo(0,h);
     for(let x=0;x<=w+3;x+=3) {
@@ -24,7 +37,7 @@ function draw() {
       const ridge=Math.abs(Math.sin(t*12+layer*2.3)+.36*Math.sin(t*32+layer)+.15*Math.sin(t*71));
       ctx.lineTo(x,horizon+h*(layer*.064-.13*ridge));
     }
-    ctx.lineTo(w,h);ctx.closePath();ctx.fillStyle=["#427d76","#235b59","#123f40"][layer];ctx.fill();
+    ctx.lineTo(w,h);ctx.closePath();ctx.fillStyle=["#47465f","#303950","#1c2b40"][layer];ctx.fill();
   }
   const center = t => vanishing + w*(.11*Math.sin(t*4.8)*t-.23*t*t);
   const width = t => 1+w*.27*t*t;
@@ -37,12 +50,12 @@ function draw() {
   }
   const times=Array.from({length:101},(_,i)=>i/100);
   for(let k=1;k<20;k++) {
-    for(const side of [-1,1]) stroke(times.map(t=>[center(t)+side*(width(t)*(1+k*.29)+k*2),y(t)]),"#397774",.65);
+    for(const side of [-1,1]) stroke(times.map(t=>[center(t)+side*(width(t)*(1+k*.29)+k*2),y(t)]),"#354959",.65);
   }
   const left=times.map(t=>[center(t)-width(t),y(t)]);
   const right=times.map(t=>[center(t)+width(t),y(t)]);
   ctx.beginPath(); [...left,...right.slice().reverse()].forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
-  ctx.closePath();ctx.fillStyle="#153031";ctx.fill();
+  ctx.closePath();ctx.fillStyle="#182335";ctx.fill();
   stroke(left,"#b6a179",1.4);stroke(right,"#b6a179",1.4);
   for(let t=.06;t<1;t=t*1.27+.025) {
     const end=Math.min(1,t+.055*t+.016);
