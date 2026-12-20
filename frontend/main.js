@@ -11,6 +11,11 @@ let busy = false;
 let isVideo = false;
 let activeRun;
 const video = get("clip");
+const samples = get("samples");
+function clearSamples() {
+  samples.replaceChildren();
+  samples.hidden = true;
+}
 
 async function checkEngine() {
   let online = false;
@@ -35,6 +40,7 @@ function select(file) {
     element.removeAttribute("src");
     element.hidden = true;
   }
+  clearSamples();
   video.load();
   if (selected) {
     const player = isVideo ? video : preview;
@@ -82,6 +88,7 @@ async function predict(image, signal, clipId) {
 
 async function samplePlayback(signal) {
   const clipId = crypto.randomUUID();
+  clearSamples();
   const interval = Number(get("interval").value);
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d");
@@ -101,6 +108,16 @@ async function samplePlayback(signal) {
       const jpeg = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.8));
       if (!jpeg) throw new Error("Could not capture the video frame.");
       const frame = await predict(jpeg, signal, clipId);
+      const tile = document.createElement("figure");
+      const image = document.createElement("img");
+      image.src = canvas.toDataURL("image/jpeg", 0.65);
+      image.alt = "Sampled frame at " + time.toFixed(1) + " seconds";
+      const caption = document.createElement("figcaption");
+      caption.textContent = time.toFixed(1) + " s · " + (frame.face_detected ? "score " + frame.fatigue_score.toFixed(2) : "no face");
+      tile.append(image, caption);
+      samples.append(tile);
+      if (samples.children.length > 3) samples.firstElementChild.remove();
+      samples.hidden = false;
       showFrame(frame, "Snapshot " + (++count) + " at " + time.toFixed(1) + " s · ");
     } else {
       if (video.error) throw new Error("Unable to decode this video.");

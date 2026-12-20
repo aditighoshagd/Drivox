@@ -17,6 +17,14 @@
 
 ---
 
+## Driver-camera demo
+
+![Drivox playing an in-cabin driving video alongside timestamped snapshots and their fatigue scores](docs/media/drivox-driver-demo.gif)
+
+The video plays in the browser while Drivox sends one snapshot at a time to the local model. This recording uses a one-second interval. Each thumbnail shows the capture time and the model’s fatigue score for that frame. If inference takes longer than the interval, playback continues and intermediate frames are skipped.
+
+The demo uses a driver-facing crop from the [comma.ai Driver Monitoring Challenge, video 2](https://github.com/commaai/monitoring/blob/master/videos/video_2.hevc).
+
 ## 📌 Executive Summary
 
 **Drivox** is a production-grade, edge-deployable computer vision and safety telemetry platform engineered for modern connected vehicles, commercial trucking fleets, and intelligent Driver Monitoring Systems (DMS). 
@@ -262,7 +270,7 @@ docker compose -f docker/docker-compose.yml up --build -d
 
 ## 🧪 Automated Testing
 
-DriverPulse AI includes a test suite covering mathematical formulations, image transformations, drift monitoring statistics, and SQL persistence:
+Drivox includes a test suite covering mathematical formulations, image transformations, drift monitoring statistics, and SQL persistence:
 
 ```bash
 python3 -m unittest discover tests -v
